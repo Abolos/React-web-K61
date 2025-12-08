@@ -1,5 +1,6 @@
 import { getImageProduct } from "../ultils";
 import { Link } from "react-router-dom";
+import { formatPrice } from "../ultils";
 const ProductItems = ({item}) =>{
     return (
         <div className="product-item card text-center">
@@ -10,7 +11,7 @@ const ProductItems = ({item}) =>{
               <Link to={`/product-detail/${item._id}`}>{item.name}</Link>
             </h4>
             <p>
-              Giá Bán: <span>{item.price}</span>
+              Giá Bán: <span>{formatPrice(item.price)}</span>
             </p>
           </div>
     )

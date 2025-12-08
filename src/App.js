@@ -11,10 +11,14 @@ import NotFound from "./pages/NotFound";
 import ProductDetail from "./pages/ProductDetail";
 import Search from "./pages/Search";
 import Success from "./pages/Success";
+import store from "./redux-setup/store";
+import { Provider } from "react-redux";
+
 function App() {
   return (
     <>
       <BrowserRouter>
+        <Provider store={store}>
         <div>
           <Header />
           {/*	Body	*/}
@@ -49,6 +53,7 @@ function App() {
           <Footer />
           {/*	End Footer	*/}
         </div>
+        </Provider>
       </BrowserRouter>
     </>
   );

@@ -1,30 +1,48 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { getProduct, getComments, createComment } from "../../services/Api";
 import { getImageProduct } from "../../shared/ultils";
-import moment from "moment";
+import { formatDate } from "../../shared/ultils";
+import { formatPrice } from "../../shared/ultils";
+import { useDispatch } from "react-redux";
+import { addToCart } from "../../redux-setup/reducers/cart";
 const ProductDetail = () => {
   const { id } = useParams();
   const [product, setProduct] = useState({});
   const [comments, setComments] = useState([]);
   const [inputComment, setInputComment] = useState({});
-  const [commentId, setCommentId] = useState("")
+  const [commentId, setCommentId] = useState("");
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const changeInput = (e) => {
     const { name, value } = e.target;
     setInputComment({ ...inputComment, [name]: value });
   };
-
+  const ClickAddToCat = (type) => {
+    return (
+      dispatch(
+        addToCart({
+          prd_id: product._id,
+          name: product.name,
+          price: product.price,
+          image: product.image,
+          qty: 1,
+        })
+      ),
+      type === "buy-now" ? navigate("/cart") : null
+    );
+  };
   const clickComment = () => {
     createComment(id, inputComment)
-    .then(({data}) => {
-      if (data.status=="success") {
-        setInputComment({})
-        setCommentId(data.data._id)
-      }
-    })
-    .catch((error) => console.log(error))
-  }
+      .then(({ data }) => {
+        if (data.status == "success") {
+          setInputComment({});
+          setCommentId(data.data._id);
+        }
+      })
+      .catch((error) => console.log(error));
+  };
   useEffect(() => {
     getProduct(id)
       .then(({ data }) => setProduct(data.data))
@@ -38,7 +56,8 @@ const ProductDetail = () => {
     })
       .then(({ data }) => setComments(data.data))
       .catch((error) => console.log(error));
-  },[commentId]);
+  }, [commentId]);
+
   return (
     <>
       <div>
@@ -64,7 +83,7 @@ const ProductDetail = () => {
                   <span>Khuyến Mại:</span> Dán Màn Hình 3 lớp
                 </li>
                 <li id="price">Giá Bán (chưa bao gồm VAT)</li>
-                <li id="price-number">{product?.price}</li>
+                <li id="price-number">{formatPrice(product?.price)}</li>
                 <li
                   id="status"
                   className={product?.is_stock ? "" : "text-danger"}
@@ -72,9 +91,20 @@ const ProductDetail = () => {
                   {product?.is_stock ? "Còn hàng" : "Hết hàng"}
                 </li>
               </ul>
-              <div id="add-cart">
-                <a href="#">Mua ngay</a>
-              </div>
+              {product?.is_stock && (
+                <div id="add-cart">
+                  <button
+                    onClick={() => ClickAddToCat("buy-now")}
+                    className="btn btn-warning mr-2"
+                  >
+                    Mua ngay
+                  </button>
+
+                  <button onClick={ClickAddToCat} className="btn btn-info">
+                    Thêm vào giỏ hàng
+                  </button>
+                </div>
+              )}
             </div>
           </div>
           <div id="product-body" className="row">
@@ -122,7 +152,12 @@ const ProductDetail = () => {
                     value={inputComment?.content || ""}
                   />
                 </div>
-                <button type="button" onClick={clickComment} name="sbm" className="btn btn-primary">
+                <button
+                  type="button"
+                  onClick={clickComment}
+                  name="sbm"
+                  className="btn btn-primary"
+                >
                   Gửi
                 </button>
               </form>
@@ -139,9 +174,7 @@ const ProductDetail = () => {
                       <li>
                         <b>{item.name}</b>
                       </li>
-                      <li>
-                        {moment(item.createdAt).format("DD-MM-YYYY H:m:s")}
-                      </li>
+                      <li>{formatDate(item.createdAt)}</li>
                       <li>
                         <p>{item.content}</p>
                       </li>

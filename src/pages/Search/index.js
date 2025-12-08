@@ -1,143 +1,92 @@
+import React, { useEffect, useState } from "react";
+import { useSearchParams, Link, useLocation } from "react-router-dom";
+import ProductItems from "../../shared/components/product-items";
+import { getProducts } from "../../services/Api";
+import pagination from "../../shared/ultils/pagination";
+import { buildUrlPagination } from "../../shared/ultils";
 const Search = () => {
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [products, setProducts] = useState([]);
+  const [pages, setPages] = useState({});
+  const {pathname, search} = location;
+  const keyword = searchParams.get("keyword");
+  const page = searchParams.get("page") || 1;
+  const checkPageNumber = (e, item) => {
+    if (item === "...") {
+      return e.preventDefault();
+    }
+    return;
+  }
+  useEffect(() => {
+    getProducts({
+      params: {
+        keyword,
+        limit: 12,
+        page,
+      },
+    })
+      .then(({ data }) => {
+        setProducts(data.data);
+        setPages({ ...data.pages, delta: 2 });
+      })
+      .catch((error) => console.log(error));
+  }, [keyword, page]);
   return (
     <>
       <div>
         {/*	List Product	*/}
         <div className="products">
           <div id="search-result">
-            Kết quả tìm kiếm với sản phẩm{" "}
-            <span>iPhone Xs Max 2 Sim - 256GB</span>
+            Kết quả tìm kiếm với sản phẩm <span>{keyword}</span>
           </div>
           <div className="product-list card-deck">
-            <div className="product-item card text-center">
-              <a href="#">
-                <img src="images/product-1.png" />
-              </a>
-              <h4>
-                <a href="#">iPhone Xs Max 2 Sim - 256GB</a>
-              </h4>
-              <p>
-                Giá Bán: <span>32.990.000đ</span>
-              </p>
-            </div>
-            <div className="product-item card text-center">
-              <a href="#">
-                <img src="images/product-2.png" />
-              </a>
-              <h4>
-                <a href="#">iPhone Xs Max 2 Sim - 256GB</a>
-              </h4>
-              <p>
-                Giá Bán: <span>32.990.000đ</span>
-              </p>
-            </div>
-            <div className="product-item card text-center">
-              <a href="#">
-                <img src="images/product-3.png" />
-              </a>
-              <h4>
-                <a href="#">iPhone Xs Max 2 Sim - 256GB</a>
-              </h4>
-              <p>
-                Giá Bán: <span>32.990.000đ</span>
-              </p>
-            </div>
-            <div className="product-item card text-center">
-              <a href="#">
-                <img src="images/product-4.png" />
-              </a>
-              <h4>
-                <a href="#">iPhone Xs Max 2 Sim - 256GB</a>
-              </h4>
-              <p>
-                Giá Bán: <span>32.990.000đ</span>
-              </p>
-            </div>
-            <div className="product-item card text-center">
-              <a href="#">
-                <img src="images/product-5.png" />
-              </a>
-              <h4>
-                <a href="#">iPhone Xs Max 2 Sim - 256GB</a>
-              </h4>
-              <p>
-                Giá Bán: <span>32.990.000đ</span>
-              </p>
-            </div>
-            <div className="product-item card text-center">
-              <a href="#">
-                <img src="images/product-6.png" />
-              </a>
-              <h4>
-                <a href="#">iPhone Xs Max 2 Sim - 256GB</a>
-              </h4>
-              <p>
-                Giá Bán: <span>32.990.000đ</span>
-              </p>
-            </div>
-            <div className="product-item card text-center">
-              <a href="#">
-                <img src="images/product-7.png" />
-              </a>
-              <h4>
-                <a href="#">iPhone Xs Max 2 Sim - 256GB</a>
-              </h4>
-              <p>
-                Giá Bán: <span>32.990.000đ</span>
-              </p>
-            </div>
-            <div className="product-item card text-center">
-              <a href="#">
-                <img src="images/product-8.png" />
-              </a>
-              <h4>
-                <a href="#">iPhone Xs Max 2 Sim - 256GB</a>
-              </h4>
-              <p>
-                Giá Bán: <span>32.990.000đ</span>
-              </p>
-            </div>
-            <div className="product-item card text-center">
-              <a href="#">
-                <img src="images/product-9.png" />
-              </a>
-              <h4>
-                <a href="#">iPhone Xs Max 2 Sim - 256GB</a>
-              </h4>
-              <p>
-                Giá Bán: <span>32.990.000đ</span>
-              </p>
-            </div>
+            {products.map((item, index) => {
+              return <ProductItems key={index} item={item} />;
+            })}
           </div>
         </div>
         {/*	End List Product	*/}
         <div id="pagination">
           <ul className="pagination">
-            <li className="page-item">
-              <a className="page-link" href="#">
-                Trang trước
-              </a>
-            </li>
-            <li className="page-item active">
-              <a className="page-link" href="#">
-                1
-              </a>
-            </li>
-            <li className="page-item">
-              <a className="page-link" href="#">
-                2
-              </a>
-            </li>
-            <li className="page-item">
-              <a className="page-link" href="#">
-                3
-              </a>
-            </li>
-            <li className="page-item">
-              <a className="page-link" href="#">
-                Trang sau
-              </a>
-            </li>
+            {pages.hasPrevPage && (
+              <li className="page-item">
+                <Link
+                  className="page-link"
+                  to={buildUrlPagination(pathname, search, pages.page - 1)}
+                >
+                  Trang trước
+                </Link>
+              </li>
+            )}
+            {pagination(pages).map((item, index) => {
+              return (
+                <li
+                  key={index}
+                  className={
+                    item == pages.page ? "page-item active" : "page-item"
+                  }
+                >
+                  <Link
+                    onClick={(e) => checkPageNumber(e, item)}
+                    className="page-link"
+                    to={buildUrlPagination(pathname, search, item)}
+                  >
+                    {item}
+                  </Link>
+                </li>
+              );
+            })}
+            {pages.hasNextPage && (
+              <li className="page-item">
+                <Link
+                  className="page-link"
+                  to={buildUrlPagination(pathname, search, pages.page + 1)}
+                >
+                  Trang sau
+                </Link>
+              </li>
+            )}
           </ul>
         </div>
       </div>

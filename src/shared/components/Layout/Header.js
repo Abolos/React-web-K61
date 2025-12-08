@@ -1,5 +1,14 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 const Header = () => {
+  const navigate = useNavigate();
+  const [keyword, setKeyWord] = useState("");
+  const handleSubmit = () => {
+    return navigate(`/search?keyword=${keyword}`);
+  };
+  const totalItems = useSelector(({cart}) => cart.items.reduce((total, item) => total + item.qty, 0));
   return (
     <div id="header">
       <div className="container">
@@ -17,9 +26,10 @@ const Header = () => {
                 className="form-control mt-3"
                 type="search"
                 placeholder="Tìm kiếm"
+                onChange={(e) => setKeyWord(e.target.value)}
                 aria-label="Search"
               />
-              <button className="btn btn-danger mt-3" type="submit">
+              <button className="btn btn-danger mt-3" onClick={handleSubmit} type="button">
                 Tìm kiếm
               </button>
             </form>
@@ -38,16 +48,18 @@ const Header = () => {
               giỏ hàng
               <ul>
                 <li>
-                  <link to="#" />
+                  <Link to="/cart">
                   <i className="fas fa-shopping-cart" /> Giỏ hàng của bạn
+                  </Link>
                 </li>
                 <li>
-                  <link to="#" />
+                  <Link to="#" >
                   <i className="fas fa-file-alt" /> Đơn hàng đã mua
+                  </Link>
                 </li>
               </ul>
             </a>
-            <span className="mt-3">8</span>
+          <span className="mt-3">{totalItems}</span>
           </div>
         </div>
       </div>
