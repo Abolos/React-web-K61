@@ -1,35 +1,54 @@
+import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { getSliders } from "../../../services/Api";
+import { getImageSliders } from "../../ultils";
 const Slider = () => {
+  const [sliders, setSliders] = useState([]);
+  const fetchSlders = async () => {
+    try {
+      const resSliders = await getSliders({
+        params: {
+          sort: -1,
+          limit: 3,
+        },
+      });
+      if (resSliders.data.status === "success") {
+        setSliders(resSliders.data.data);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+  useEffect(() => {
+    fetchSlders();
+  }, []);
   return (
     <div id="slide" className="carousel slide" data-ride="carousel">
       {/* Indicators */}
       <ul className="carousel-indicators">
-        <li data-target="#slide" data-slide-to={0} className="active" />
-        <li data-target="#slide" data-slide-to={1} />
-        <li data-target="#slide" data-slide-to={2} />
-        <li data-target="#slide" data-slide-to={3} />
-        <li data-target="#slide" data-slide-to={4} />
-        <li data-target="#slide" data-slide-to={5} />
+        {sliders.map((item, index) => {
+          return (
+            <li
+              key={index}
+              data-target="#slide"
+              data-slide-to={index}
+              className={index == 0 ? "active" : ""}
+            />
+          );
+        })}
       </ul>
       {/* The slideshow */}
       <div className="carousel-inner">
-        <div className="carousel-item active">
-          <img src="images/slide-1.png" alt="Vietpro Academy" />
-        </div>
-        <div className="carousel-item">
-          <img src="images/slide-2.png" alt="Vietpro Academy" />
-        </div>
-        <div className="carousel-item">
-          <img src="images/slide-3.png" alt="Vietpro Academy" />
-        </div>
-        <div className="carousel-item">
-          <img src="images/slide-4.png" alt="Vietpro Academy" />
-        </div>
-        <div className="carousel-item">
-          <img src="images/slide-5.png" alt="Vietpro Academy" />
-        </div>
-        <div className="carousel-item">
-          <img src="images/slide-6.png" alt="Vietpro Academy" />
-        </div>
+        {sliders.map((item, index) => {
+          return (
+            <div
+              key={index}
+              className={index == 0 ? "carousel-item active" : "carousel-item"}
+            >
+              <img src={getImageSliders(item.image)} alt="Vietpro Academy" />
+            </div>
+          );
+        })}
       </div>
       {/* Left and right controls */}
       <a className="carousel-control-prev" href="#slide" data-slide="prev">

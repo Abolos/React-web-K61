@@ -9,3 +9,21 @@ export const getComments = (id, config) =>
   Htttp.get(`/products/${id}/comments`, config);
 export const createComment = (id, data) =>
   Htttp.post(`/products/${id}/comments`, data);
+
+export const CreateOrder = (data) => {
+  return Htttp.post(`/customers/orders`, data);
+};
+
+export const getBanners = (config) => Htttp.get("/banners", config);
+export const getSliders = (config) => Htttp.get("/sliders", config);
+export const registerCustomer = (data) =>
+  Htttp.post("/auth/customers/register", data);
+export const loginCustomer = (data) =>
+  Htttp.post("/auth/customers/login", data);
+export const getProfile = () => Htttp.get("/auth/customers/me");
+export const getOrderList = () => Htttp.get("/customers/orders");
+export const getOrderDetail = (id) => Htttp.get(`/customers/orders/${id}`);
+export const orderCancel = (id) =>
+  Htttp.patch(`/customers/orders/${id}/cancel`);
+export const logoutCustomer = () => Htttp.post("/auth/customers/logout");
+export const getRefreshToken = () => Htttp.post("/auth/customers/refresh");

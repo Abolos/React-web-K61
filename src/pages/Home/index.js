@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { getProducts } from "../../services/Api";
-import ProductItems from './../../shared/components/product-items';
+import ProductItems from "./../../shared/components/product-items";
+import Loading from "../../shared/components/Loading/Loading";
 const Home = () => {
   const [featuredProducts, setFeaturedProducts] = useState([]);
   const [newProducts, setNewProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
   useEffect(() => {
     getProducts({ params: { is_featured: true, limit: 6 } })
       .then((response) => {
@@ -12,12 +15,10 @@ const Home = () => {
       .catch((error) => {
         console.error("There was an error fetching the products!", error);
       });
-  }, []);
-
-  useEffect(() => {
-    getProducts({params: {limit: 6}})
+    getProducts({ params: { limit: 6 } })
       .then((response) => {
         setNewProducts(response.data?.data);
+        setIsLoading(false);
       })
       .catch((error) => {
         console.error("There was an error fetching the products!", error);
@@ -30,13 +31,13 @@ const Home = () => {
       <div className="products">
         <h3>Sản phẩm nổi bật</h3>
         <div className="product-list card-deck">
-          {
-            featuredProducts.map((product, index) =>{
-              return (
-                <ProductItems key={index} item={product} />
-              )
-            }) 
-          }
+          {isLoading ? (
+            <Loading color="warning" />
+          ) : (
+            featuredProducts.map((product, index) => {
+              return <ProductItems key={index} item={product} />;
+            })
+          )}
         </div>
       </div>
       {/*	End Feature Product	*/}
@@ -44,13 +45,13 @@ const Home = () => {
       <div className="products">
         <h3>Sản phẩm mới</h3>
         <div className="product-list card-deck">
-          {
-            newProducts.map((product, index) =>{
-              return (
-                <ProductItems key={index} item={product} />
-              )
-            }) 
-          }
+          {isLoading ? (
+            <Loading  />
+          ) : (
+            newProducts.map((product, index) => {
+              return <ProductItems key={index} item={product} />;
+            })
+          )}
         </div>
       </div>
       {/*	End Latest Product	*/}

@@ -21,11 +21,26 @@ const cartReducer = createSlice({
       }
     },
 
-    updateCart: (state, action) => {},
+    updateCart: (state, action) => {
+      state.items.map((item) => {
+        if (item.prd_id === action.payload.prd_id) {
+          item.qty = Number(action.payload.qty);
+        }
+      });
+    },
 
-    deleteItemCart: (state, action) => {},
+    deleteItemCart: (state, action) => {
+      state.items = state.items.filter(
+        (item) => item.prd_id !== action.payload.prd_id
+      );
+    },
+
+    deleteCart: (state) => {
+      state.items = [];
+    },
+    
   },
 });
 
 export default cartReducer.reducer;
-export const { addToCart, updateCart, deleteItemCart } = cartReducer.actions;
+export const { addToCart, updateCart, deleteItemCart, deleteCart } = cartReducer.actions;

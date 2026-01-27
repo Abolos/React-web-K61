@@ -1,26 +1,54 @@
-import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import React, { useEffect, useState, useRef, useCallback } from "react";
+import {
+  useParams,
+  useNavigate,
+  useSearchParams,
+  useLocation,
+  Link,
+} from "react-router-dom";
 import { getProduct, getComments, createComment } from "../../services/Api";
 import { getImageProduct } from "../../shared/ultils";
 import { formatDate } from "../../shared/ultils";
 import { formatPrice } from "../../shared/ultils";
 import { useDispatch } from "react-redux";
 import { addToCart } from "../../redux-setup/reducers/cart";
+import Loading from "../../shared/components/Loading/Loading";
+
 const ProductDetail = () => {
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { id } = useParams();
   const [product, setProduct] = useState({});
   const [comments, setComments] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [inputComment, setInputComment] = useState({});
   const [commentId, setCommentId] = useState("");
+  const [hasMore, setHasMore] = useState(true);
+  const [page, setPage] = useState(1);
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  
+  const observer = useRef();
+  const lastCommentElementRef = useRef();
+
+  const checkPageNumber = (e, item) => {
+    if (item === "...") {
+      return e.preventDefault();
+    }
+    return;
+  };
 
   const changeInput = (e) => {
     const { name, value } = e.target;
     setInputComment({ ...inputComment, [name]: value });
   };
-  const ClickAddToCat = (type) => {
-    return (
+
+  const ClickAddToCat = async (type) => {
+    try {
+      setIsLoading(true);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
       dispatch(
         addToCart({
           prd_id: product._id,
@@ -29,34 +57,122 @@ const ProductDetail = () => {
           image: product.image,
           qty: 1,
         })
-      ),
-      type === "buy-now" ? navigate("/cart") : null
-    );
+      );
+
+      if (type === "buy-now") {
+        navigate("/cart");
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setIsLoading(false);
+    }
   };
+
   const clickComment = () => {
     createComment(id, inputComment)
       .then(({ data }) => {
         if (data.status == "success") {
           setInputComment({});
           setCommentId(data.data._id);
+          // Reset để load lại từ đầu khi có comment mới
+          setComments([]);
+          setPage(1);
+          setHasMore(true);
         }
       })
       .catch((error) => console.log(error));
   };
+
+  // Hàm fetch comments với infinite scroll
+  const fetchComments = useCallback(async (pageNum, isLoadMore = false) => {
+    if (isLoadMore) {
+      setIsLoadingMore(true);
+    } else {
+      setIsLoading(true);
+    }
+
+    try {
+      const response = await getComments(id, {
+        params: {
+          limit: 5,
+          sort: -1,
+          page: pageNum,
+        },
+      });
+
+      const { data } = response;
+      
+      if (data.data.length === 0) {
+        setHasMore(false);
+        return;
+      }
+
+      if (pageNum === 1) {
+        // Trang đầu tiên - thay thế toàn bộ
+        setComments(data.data);
+      } else {
+        // Các trang tiếp theo - thêm vào cuối
+        setComments(prev => [...prev, ...data.data]);
+      }
+
+      // Kiểm tra xem còn dữ liệu không dựa trên tổng số trang
+      if (data.pages && data.pages.totalPages) {
+        setHasMore(pageNum < data.pages.totalPages);
+      } else {
+        // Fallback nếu API không trả về totalPages
+        setHasMore(data.data.length === 5);
+      }
+    } catch (error) {
+      console.error("Error fetching comments:", error);
+      setHasMore(false);
+    } finally {
+      if (isLoadMore) {
+        setIsLoadingMore(false);
+      } else {
+        setIsLoading(false);
+      }
+    }
+  }, [id]);
+
+  // Intersection Observer callback
+  const lastCommentRef = useCallback(node => {
+    if (isLoading || isLoadingMore) return;
+    
+    if (observer.current) observer.current.disconnect();
+    
+    observer.current = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && hasMore) {
+        const nextPage = page + 1;
+        setPage(nextPage);
+        fetchComments(nextPage, true);
+      }
+    }, {
+      root: null, 
+      rootMargin: '100px',
+      threshold: 0.1
+    });
+    
+    if (node) observer.current.observe(node);
+  }, [isLoading, isLoadingMore, hasMore, page, fetchComments]);
+
+  // Load product và comments ban đầu
   useEffect(() => {
     getProduct(id)
       .then(({ data }) => setProduct(data.data))
       .catch((error) => console.log(error));
 
-    getComments(id, {
-      params: {
-        limit: 5,
-        sort: -1,
-      },
-    })
-      .then(({ data }) => setComments(data.data))
-      .catch((error) => console.log(error));
-  }, [commentId]);
+    fetchComments(1);
+  }, [id, commentId]);
+
+  // Cleanup observer khi unmount
+  useEffect(() => {
+    return () => {
+      if (observer.current) {
+        observer.current.disconnect();
+      }
+    };
+  }, []);
 
   return (
     <>
@@ -167,55 +283,77 @@ const ProductDetail = () => {
           {/*	Comments List	*/}
           <div id="comments-list" className="row">
             <div className="col-lg-12 col-md-12 col-sm-12">
-              {comments?.map((item, index) => {
-                return (
-                  <div key={index} className="comment-item">
-                    <ul>
-                      <li>
-                        <b>{item.name}</b>
-                      </li>
-                      <li>{formatDate(item.createdAt)}</li>
-                      <li>
-                        <p>{item.content}</p>
-                      </li>
-                    </ul>
-                  </div>
-                );
-              })}
+              {isLoading ? (
+                <Loading />
+              ) : (
+                <>
+                  {comments?.map((item, index) => {
+                    // Gắn ref vào phần tử comment cuối cùng
+                    if (comments.length === index + 1) {
+                      return (
+                        <div 
+                          key={index} 
+                          ref={lastCommentRef}
+                          className="comment-item"
+                        >
+                          <ul>
+                            <li>
+                              <b>{item.name}</b>
+                            </li>
+                            <li>{formatDate(item.createdAt)}</li>
+                            <li>
+                              <p>{item.content}</p>
+                            </li>
+                          </ul>
+                        </div>
+                      );
+                    }
+                    
+                    return (
+                      <div key={index} className="comment-item">
+                        <ul>
+                          <li>
+                            <b>{item.name}</b>
+                          </li>
+                          <li>{formatDate(item.createdAt)}</li>
+                          <li>
+                            <p>{item.content}</p>
+                          </li>
+                        </ul>
+                      </div>
+                    );
+                  })}
+                  
+                  {/* Loading indicator khi đang tải thêm */}
+                  {isLoadingMore && (
+                    <div className="text-center my-3">
+                      <div className="spinner-border text-primary" role="status">
+                        <span className="sr-only">Đang tải...</span>
+                      </div>
+                      <p className="mt-2">Đang tải thêm bình luận...</p>
+                    </div>
+                  )}
+                  
+                  {/* Thông báo khi hết bình luận */}
+                  {!hasMore && comments.length > 0 && (
+                    <div className="text-center my-4 p-3 bg-light rounded">
+                      <p className="mb-0">Đã hiển thị tất cả bình luận</p>
+                    </div>
+                  )}
+                  
+                  {/* Thông báo khi không có bình luận */}
+                  {!isLoading && !isLoadingMore && comments.length === 0 && (
+                    <div className="text-center my-4 p-3 bg-light rounded">
+                      <p className="mb-0">Chưa có bình luận nào. Hãy là người đầu tiên bình luận!</p>
+                    </div>
+                  )}
+                </>
+              )}
             </div>
           </div>
           {/*	End Comments List	*/}
         </div>
         {/*	End Product	*/}
-        <div id="pagination">
-          <ul className="pagination">
-            <li className="page-item">
-              <a className="page-link" href="#">
-                Trang trước
-              </a>
-            </li>
-            <li className="page-item active">
-              <a className="page-link" href="#">
-                1
-              </a>
-            </li>
-            <li className="page-item">
-              <a className="page-link" href="#">
-                2
-              </a>
-            </li>
-            <li className="page-item">
-              <a className="page-link" href="#">
-                3
-              </a>
-            </li>
-            <li className="page-item">
-              <a className="page-link" href="#">
-                Trang sau
-              </a>
-            </li>
-          </ul>
-        </div>
       </div>
     </>
   );

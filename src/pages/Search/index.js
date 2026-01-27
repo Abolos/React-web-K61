@@ -4,12 +4,14 @@ import ProductItems from "../../shared/components/product-items";
 import { getProducts } from "../../services/Api";
 import pagination from "../../shared/ultils/pagination";
 import { buildUrlPagination } from "../../shared/ultils";
+import Loading from "../../shared/components/Loading/Loading";
 const Search = () => {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [pages, setPages] = useState({});
-  const {pathname, search} = location;
+  const { pathname, search } = location;
   const keyword = searchParams.get("keyword");
   const page = searchParams.get("page") || 1;
   const checkPageNumber = (e, item) => {
@@ -17,7 +19,7 @@ const Search = () => {
       return e.preventDefault();
     }
     return;
-  }
+  };
   useEffect(() => {
     getProducts({
       params: {
@@ -29,10 +31,11 @@ const Search = () => {
       .then(({ data }) => {
         setProducts(data.data);
         setPages({ ...data.pages, delta: 2 });
+        setIsLoading(false);
       })
       .catch((error) => console.log(error));
   }, [keyword, page]);
-  return (
+  return (  
     <>
       <div>
         {/*	List Product	*/}
@@ -41,9 +44,13 @@ const Search = () => {
             Kết quả tìm kiếm với sản phẩm <span>{keyword}</span>
           </div>
           <div className="product-list card-deck">
-            {products.map((item, index) => {
-              return <ProductItems key={index} item={item} />;
-            })}
+            {isLoading ? (
+              <Loading />
+            ) : (
+              products.map((item, index) => {
+                return <ProductItems key={index} item={item} />;
+              })
+            )}
           </div>
         </div>
         {/*	End List Product	*/}

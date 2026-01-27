@@ -4,6 +4,14 @@ export const getImageProduct = (imageName) => {
   return `${BASE_URL}/assets/uploads/products/${imageName}`;
 };
 
+export const getImageBanner = (imageName) => {
+  return `${BASE_URL}/assets/uploads/banners/${imageName}`;
+}
+
+export const getImageSliders = (imageName) => {
+  return `${BASE_URL}/assets/uploads/sliders/${imageName}`;
+}
+
 export const buildUrlPagination = (pathname, searchParams, newPage) => {
   const params = new URLSearchParams(searchParams);
   params.set("page", newPage);  
