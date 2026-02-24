@@ -21,9 +21,11 @@ export const registerCustomer = (data) =>
 export const loginCustomer = (data) =>
   Htttp.post("/auth/customers/login", data);
 export const getProfile = () => Htttp.get("/auth/customers/me");
-export const getOrderList = () => Htttp.get("/customers/orders");
+export const getOrderList = (config) => Htttp.get("/customers/orders", config);
 export const getOrderDetail = (id) => Htttp.get(`/customers/orders/${id}`);
 export const orderCancel = (id) =>
   Htttp.patch(`/customers/orders/${id}/cancel`);
 export const logoutCustomer = () => Htttp.post("/auth/customers/logout");
 export const getRefreshToken = () => Htttp.post("/auth/customers/refresh");
+export const updateInforCustormer = (data) => Htttp.put("/customers/me", data);
+ 

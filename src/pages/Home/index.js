@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { getProducts } from "../../services/Api";
 import ProductItems from "./../../shared/components/product-items";
 import Loading from "../../shared/components/Loading/Loading";
+import PopupAv from "../../shared/PopupAv/PopupAv";
 const Home = () => {
   const [featuredProducts, setFeaturedProducts] = useState([]);
   const [newProducts, setNewProducts] = useState([]);
@@ -55,6 +56,7 @@ const Home = () => {
         </div>
       </div>
       {/*	End Latest Product	*/}
+      <PopupAv imgUrl="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"/>
     </>
   );
 };

@@ -7,7 +7,7 @@ import Search from "../pages/Search";
 import Success from "../pages/Success";
 import Register from "../pages/Register";
 import Login from "../pages/Login";
-import { withAuth } from "../hocs";
+import { withAuth, withoutAuth } from "../hocs";
 import AccessDenied from "../AccessDenied";
 import Profile from "../pages/Profile";
 import OrderList from "../pages/Order/OrderList";
@@ -47,15 +47,15 @@ export default [
   },
   {
     path: "/Me",
-    element: Profile,
+    element: withoutAuth(Profile),
   },
   {
     path: "/order-list",
-    element: OrderList,
+    element: withoutAuth(OrderList),
   },
   {
     path: "/order-detail/:id",
-    element: OrderDetail,
+    element: withoutAuth(OrderDetail),
   },
   {
     path: "/access-denied",

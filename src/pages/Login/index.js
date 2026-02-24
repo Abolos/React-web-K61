@@ -15,18 +15,41 @@ const Login = () => {
   const clickLogin = async () => {
     try {
       const resLogin = await loginCustomer(inputLogin);
-      if (resLogin?.data?.status == "success") {
+
+      // Kiểm tra response tồn tại
+      if (resLogin?.data?.status === "success") {
         dispatch(loginSuccess(resLogin.data));
         return navigate("/");
+      } else {
+        // Xử lý khi status không phải success
+        const errorMessage = resLogin?.data?.message || "Đăng nhập thất bại";
+        setTxtAlert(errorMessage);
       }
     } catch (error) {
-      if (error?.response?.data?.message === "Invalid email") {
-        return setTxtAlert("Email không đúng!");
+      // Xử lý lỗi an toàn với optional chaining
+      console.error("Login error:", error);
+
+      // Kiểm tra từng cấp một cách an toàn
+      const errorMessage = error?.response?.data?.message;
+
+      if (errorMessage === "Invalid email") {
+        setTxtAlert("Email không đúng!");
+      } else if (errorMessage === "Invalid password") {
+        setTxtAlert("Mật khẩu không đúng!");
+      } else if (error?.response?.status === 401) {
+        setTxtAlert("Email hoặc mật khẩu không đúng!");
+      } else if (error?.response?.status === 500) {
+        setTxtAlert("Lỗi server. Vui lòng thử lại sau!");
+      } else if (error?.request) {
+        // Request được gửi nhưng không nhận được response
+        setTxtAlert("Không thể kết nối đến server. Vui lòng kiểm tra mạng!");
+      } else if (error?.message?.includes("timeout")) {
+        setTxtAlert("Kết nối quá thời gian. Vui lòng thử lại!");
+      } else if (error?.message) {
+        setTxtAlert("Đã có lỗi xảy ra: " + error.message);
+      } else {
+        setTxtAlert("Đã có lỗi xảy ra. Vui lòng thử lại!");
       }
-      if (error.response.data.message === "Invalid password") {
-        return setTxtAlert("Password không đúng!");
-      }
-      return console.log(error);
     }
   };
   return (

@@ -13,6 +13,7 @@ import { formatPrice } from "../../shared/ultils";
 import { useDispatch } from "react-redux";
 import { addToCart } from "../../redux-setup/reducers/cart";
 import Loading from "../../shared/components/Loading/Loading";
+import PopupAv from "../../shared/PopupAv/PopupAv";
 
 const ProductDetail = () => {
   const location = useLocation();
@@ -355,6 +356,7 @@ const ProductDetail = () => {
         </div>
         {/*	End Product	*/}
       </div>
+      <PopupAv imgUrl="https://th.bing.com/th/id/R.6ec4fe08821fdfdf018084c9796d445a?rik=kR3B4Ezd8lAtQg&pid=ImgRaw&r=0"/>
     </>
   );
 };

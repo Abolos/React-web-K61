@@ -11,6 +11,7 @@ import { getCategory } from "../../services/Api";
 import pagination from "../../shared/ultils/pagination";
 import { buildUrlPagination } from "../../shared/ultils";
 import Loading from "../../shared/components/Loading/Loading";
+import PopupAv from "../../shared/PopupAv/PopupAv";
 
 const Category = () => {
   const location = useLocation();
@@ -112,6 +113,7 @@ const Category = () => {
           </ul>
         </div>
       </div>
+      <PopupAv imgUrl="https://th.bing.com/th/id/R.6ec4fe08821fdfdf018084c9796d445a?rik=kR3B4Ezd8lAtQg&pid=ImgRaw&r=0"/>
     </>
   );
 };

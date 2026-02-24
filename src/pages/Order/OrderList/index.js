@@ -2,24 +2,47 @@ import { useEffect, useState } from "react";
 import { getOrderList, orderCancel } from "../../../services/Api";
 import { formatDate } from "../../../shared/ultils";
 import { formatPrice } from "../../../shared/ultils";
-import { Link } from "react-router-dom";
+import { buildUrlPagination } from "../../../shared/ultils";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import pagination from "../../../shared/ultils/pagination";
 const OrderList = () => {
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [orderList, setOrderList] = useState([]);
-  const [orderId, setOrderId] = useState(null)
+  const [orderId, setOrderId] = useState(null);
+  const [pages, setPages] = useState({});
+  const [totalItems, setTotalItems] = useState(0);
+  const { pathname, search } = location;
+  const page = searchParams.get("page") || 1;
+  const checkPageNumber = (e, item) => {
+    if (item === "...") {
+      return e.preventDefault();
+    }
+    return;
+  };
   const clickOrderCancel = (id) => {
     orderCancel(id)
-      .then(({data}) => {
-        if(data.status==="success"){
+      .then(({ data }) => {
+        if (data.status === "success") {
           return setOrderId(id);
         }
       })
       .catch((error) => console.log(error));
   };
   useEffect(() => {
-    getOrderList()
-      .then(({ data }) => setOrderList(data.data))
+    getOrderList({
+      params: {
+        limit: 3,
+        page,
+      },
+    })
+      .then(({ data }) => {
+        setOrderList(data.data);
+        setTotalItems(data.pages.totalItems);
+        setPages({ ...data.pages, delta: 2 });
+      })
       .catch((error) => console.log(error));
-  }, [orderId]);
+  }, [orderId, page]);
   return (
     <>
       {/*	Cart	*/}
@@ -103,27 +126,44 @@ const OrderList = () => {
             </div>
             <div className="col-lg-5 col-md-5 col-sm-12">
               <ul className="pagination mt-4">
-                <li className="page-item disabled">
-                  <span className="page-link">Trang trước</span>
-                </li>
-                <li className="page-item">
-                  <a className="page-link" href="#">
-                    1
-                  </a>
-                </li>
-                <li className="page-item active" aria-current="page">
-                  <span className="page-link">2</span>
-                </li>
-                <li className="page-item">
-                  <a className="page-link" href="#">
-                    3
-                  </a>
-                </li>
-                <li className="page-item">
-                  <a className="page-link" href="#">
-                    Trang sau
-                  </a>
-                </li>
+                {pages.hasPrevPage && (
+                  <li className="page-item">
+                    <Link
+                      className="page-link"
+                      to={buildUrlPagination(pathname, search, pages.page - 1)}
+                    >
+                      Trang trước
+                    </Link>
+                  </li>
+                )}
+                {pagination(pages).map((item, index) => {
+                  return (
+                    <li
+                      key={index}
+                      className={
+                        item == pages.page ? "page-item active" : "page-item"
+                      }
+                    >
+                      <Link
+                        onClick={(e) => checkPageNumber(e, item)}
+                        className="page-link"
+                        to={buildUrlPagination(pathname, search, item)}
+                      >
+                        {item}
+                      </Link>
+                    </li>
+                  );
+                })}
+                {pages.hasNextPage && (
+                  <li className="page-item">
+                    <Link
+                      className="page-link"
+                      to={buildUrlPagination(pathname, search, pages.page + 1)}
+                    >
+                      Trang sau
+                    </Link>
+                  </li>
+                )}
               </ul>
             </div>
           </div>

@@ -1,0 +1,259 @@
+/* Overlay */
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  z-index: 999;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.popup-overlay.fade-out {
+  animation: fadeOut 0.3s ease-out;
+}
+
+/* Popup Container */
+.popup-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  max-width: 500px;
+  width: 90%;
+  overflow: hidden;
+}
+
+.popup-container.slide-in {
+  animation: slideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.popup-container.slide-out {
+  animation: slideOut 0.3s cubic-bezier(0.6, -0.28, 0.735, 0.045);
+}
+
+/* Nút đóng */
+.close-button {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.close-button:hover {
+  background: #ff4444;
+  transform: rotate(90deg);
+}
+
+.close-button:hover svg {
+  stroke: white;
+}
+
+.close-button svg {
+  stroke: #333;
+  transition: stroke 0.3s ease;
+}
+
+/* Nội dung quảng cáo */
+.popup-content {
+  padding: 0;
+}
+
+.ad-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 24px 32px;
+  text-align: center;
+}
+
+.ad-title {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.ad-subtitle {
+  margin: 8px 0 0;
+  font-size: 1.2rem;
+  opacity: 0.9;
+}
+
+.ad-image-container {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.ad-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ad-badge {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  background: #ff4444;
+  color: white;
+  padding: 8px 20px;
+  font-weight: bold;
+  border-radius: 0 4px 4px 0;
+  box-shadow: 0 4px 12px rgba(255, 68, 68, 0.3);
+}
+
+.ad-body {
+  padding: 24px 32px;
+}
+
+.ad-offer {
+  margin: 0 0 16px;
+  color: #333;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.ad-description {
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.ad-features {
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.feature {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  color: #444;
+}
+
+.feature:last-child {
+  margin-bottom: 0;
+}
+
+.feature-icon {
+  background: #4CAF50;
+  color: white;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+  font-weight: bold;
+}
+
+.cta-button {
+  width: 100%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  margin-bottom: 16px;
+}
+
+.cta-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+}
+
+.ad-note {
+  text-align: center;
+  color: #888;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -40%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes slideOut {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -40%) scale(0.9);
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .popup-container {
+    width: 95%;
+    max-width: 400px;
+  }
+  
+  .ad-header {
+    padding: 20px 24px;
+  }
+  
+  .ad-title {
+    font-size: 1.5rem;
+  }
+  
+  .ad-body {
+    padding: 20px 24px;
+  }
+  
+  .ad-offer {
+    font-size: 1.3rem;
+  }
+}
